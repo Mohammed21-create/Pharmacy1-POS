@@ -1,0 +1,607 @@
+/* =========================================================
+   Design tokens — "apothecary label" theme
+   Cool mint-white ground, deep teal ink, amber accent for
+   attention states, brick red for danger, all set in a
+   serif/mono pairing that nods to pharmacy dosage labels.
+   ========================================================= */
+:root {
+  --color-bg: #eff5f1;
+  --color-surface: #ffffff;
+  --color-surface-2: #e4ede8;
+  --color-ink: #1b2420;
+  --color-muted: #5c6b64;
+  --color-primary: #10514f;
+  --color-primary-dark: #0b3a39;
+  --color-primary-tint: #d7e8e4;
+  --color-accent: #c08a2e;
+  --color-accent-tint: #f6e9d2;
+  --color-danger: #b23a32;
+  --color-danger-tint: #f6dedb;
+  --color-success: #3f7a54;
+  --color-success-tint: #dcece1;
+  --color-border: #d7ded9;
+
+  --font-display: 'Frank Ruhl Libre', Georgia, 'Times New Roman', serif;
+  --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-card: 0 1px 2px rgba(11, 58, 57, 0.06), 0 6px 16px rgba(11, 58, 57, 0.07);
+  --shadow-pop: 0 10px 30px rgba(11, 58, 57, 0.18);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+}
+
+/* Dark mode overrides. Brand colors (--color-primary/--color-accent) and their
+   derived shades are set inline by AppConfig.applyBranding() in api.js, which
+   already accounts for the active theme - this block only covers the neutral
+   surface/text/border colors that branding doesn't touch. */
+[data-theme='dark'] {
+  --color-bg: #0f1613;
+  --color-surface: #17201d;
+  --color-surface-2: #1e2925;
+  --color-ink: #e8f1ec;
+  --color-muted: #93a39b;
+  --color-border: #2b3833;
+  --color-danger-tint: #3a1f1c;
+  --color-success-tint: #16302a;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.4);
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+[data-theme='dark'] .receipt { background: #fff; color: #111; } /* receipts stay print-realistic */
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary-dark);
+}
+p { margin: 0 0 var(--space-3); }
+a { color: var(--color-primary); }
+button, input, select, textarea { font-family: inherit; font-size: inherit; }
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.numeric { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.05s ease, background 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-primary:hover { background: var(--color-primary-dark); }
+.btn-accent { background: var(--color-accent); color: #2a1c05; }
+.btn-accent:hover { filter: brightness(0.95); }
+.btn-danger { background: var(--color-danger); color: #fff; }
+.btn-danger:hover { filter: brightness(0.92); }
+.btn-ghost { background: transparent; color: var(--color-primary); border-color: var(--color-border); }
+.btn-ghost:hover { background: var(--color-primary-tint); }
+.btn-block { width: 100%; }
+.btn-sm { padding: 6px 10px; font-size: 13px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* =========================================================
+   Form controls
+   ========================================================= */
+.field { margin-bottom: var(--space-4); }
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+  margin-bottom: var(--space-1);
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--color-primary);
+}
+.field-row { display: flex; gap: var(--space-3); }
+.field-row .field { flex: 1; }
+.help-text { font-size: 12px; color: var(--color-muted); margin-top: var(--space-1); }
+
+/* =========================================================
+   Login screen
+   ========================================================= */
+.login-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background:
+    radial-gradient(circle at 15% 10%, var(--color-primary-tint) 0%, transparent 45%),
+    radial-gradient(circle at 85% 90%, var(--color-accent-tint) 0%, transparent 40%),
+    var(--color-bg);
+}
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+  padding: var(--space-6) var(--space-5);
+  border-top: 6px solid var(--color-primary);
+}
+.login-brand { text-align: center; margin-bottom: var(--space-5); }
+.login-brand .mark {
+  width: 48px; height: 48px; margin: 0 auto var(--space-3);
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 20px;
+  overflow: hidden;
+}
+.login-brand .mark img { width: 100%; height: 100%; object-fit: cover; }
+.login-theme-toggle { position: fixed; top: var(--space-4); right: var(--space-4); }
+.login-brand h1 { font-size: 22px; margin-bottom: var(--space-1); }
+.login-brand p { color: var(--color-muted); font-size: 13px; margin: 0; }
+#login-error {
+  background: var(--color-danger-tint); color: var(--color-danger);
+  border-radius: var(--radius-sm); padding: var(--space-3);
+  font-size: 13px; margin-bottom: var(--space-4); display: none;
+}
+#login-error.visible { display: block; }
+
+/* =========================================================
+   App shell (admin + cashier)
+   ========================================================= */
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 220px;
+  background: var(--color-primary-dark);
+  color: #eaf3f0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5) var(--space-3);
+  flex-shrink: 0;
+}
+.sidebar .brand {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: #fff;
+  margin-bottom: var(--space-6);
+  padding: 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.sidebar .brand .logo-mark {
+  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.1); font-size: 13px;
+}
+.sidebar .brand .logo-mark img { width: 100%; height: 100%; object-fit: cover; }
+.sidebar .brand .brand-text { min-width: 0; overflow: hidden; }
+.sidebar .brand .brand-text strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar .brand span { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; color: #9fc3bc; text-transform: uppercase; margin-top: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: 10px var(--space-2);
+  border-radius: var(--radius-sm);
+  color: #cfe4df;
+  text-decoration: none;
+  font-size: 14px; font-weight: 500;
+  cursor: pointer;
+  margin-bottom: 2px;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+}
+.nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.nav-item.active { background: var(--color-accent); color: #2a1c05; }
+.sidebar-footer { margin-top: auto; padding-top: var(--space-4); }
+.user-chip { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-sm); background: rgba(255,255,255,0.06); margin-bottom: var(--space-2); }
+.user-chip .avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--color-accent); color: #2a1c05;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-family: var(--font-mono); font-size: 13px; flex-shrink: 0;
+}
+.user-chip .who { line-height: 1.2; overflow: hidden; }
+.user-chip .who strong { display: block; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-chip .who small { color: #9fc3bc; font-size: 11px; text-transform: capitalize; }
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-5) var(--space-6);
+}
+.main-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: var(--space-5); gap: var(--space-3); flex-wrap: wrap;
+}
+.main-header h1 { margin: 0; font-size: 24px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* Mobile bottom nav (cashier + admin on small screens) */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--color-primary-dark);
+  padding: 6px var(--space-2) calc(6px + env(safe-area-inset-bottom));
+  z-index: 40;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.15);
+}
+.bottom-nav .nav-item { flex-direction: column; text-align: center; font-size: 11px; gap: 2px; padding: 6px 2px; }
+.bottom-nav { display: none; }
+
+@media (max-width: 860px) {
+  .sidebar { display: none; }
+  .bottom-nav { display: flex; justify-content: space-around; }
+  .main { padding: var(--space-4); padding-bottom: 90px; }
+  .main-header h1 { font-size: 20px; }
+}
+
+/* =========================================================
+   Label cards (signature element) — summary cards styled like
+   apothecary bottle labels: a colored cap strip on top, a
+   dashed "perforation" under the eyebrow, mono figures.
+   ========================================================= */
+.label-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.label-card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+.label-card .cap { height: 6px; background: var(--color-primary); }
+.label-card.accent .cap { background: var(--color-accent); }
+.label-card.danger .cap { background: var(--color-danger); }
+.label-card.success .cap { background: var(--color-success); }
+.label-card .body { padding: var(--space-4); }
+.label-card .eyebrow { display: block; margin-bottom: var(--space-2); }
+.label-card .perforation {
+  border: none; border-top: 1px dashed var(--color-border);
+  margin: var(--space-2) 0;
+}
+.label-card .figure {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+  line-height: 1.1;
+}
+.label-card.danger .figure { color: var(--color-danger); }
+.label-card.accent .figure { color: #8a5f1e; }
+.label-card .sub { font-size: 12px; color: var(--color-muted); margin-top: var(--space-1); }
+
+/* =========================================================
+   Generic cards, tables, panels
+   ========================================================= */
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+.panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); gap: var(--space-3); flex-wrap: wrap; }
+.panel-header h2 { font-size: 17px; margin: 0; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--color-border); }
+th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-muted); font-weight: 600; }
+tbody tr:hover { background: var(--color-surface-2); }
+.table-scroll { overflow-x: auto; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  font-family: var(--font-mono);
+}
+.badge-ok { background: var(--color-success-tint); color: var(--color-success); }
+.badge-low { background: var(--color-accent-tint); color: #8a5f1e; }
+.badge-out { background: var(--color-danger-tint); color: var(--color-danger); }
+.badge-muted { background: var(--color-surface-2); color: var(--color-muted); }
+
+.toolbar { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); align-items: center; }
+.toolbar input[type="text"], .toolbar select {
+  padding: 9px 12px; border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface);
+}
+.toolbar .grow { flex: 1; min-width: 160px; }
+
+.empty-state { text-align: center; padding: var(--space-6) var(--space-3); color: var(--color-muted); }
+.empty-state .icon { font-size: 32px; margin-bottom: var(--space-2); }
+
+/* =========================================================
+   Modal
+   ========================================================= */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(11, 58, 57, 0.45);
+  display: none; align-items: center; justify-content: center;
+  padding: var(--space-4); z-index: 100;
+}
+.modal-backdrop.visible { display: flex; }
+.modal {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+  width: 100%; max-width: 480px;
+  max-height: 90vh; overflow-y: auto;
+  padding: var(--space-5);
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+.modal-header h2 { margin: 0; font-size: 18px; }
+.modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--color-muted); line-height: 1; }
+
+/* =========================================================
+   Toast notifications
+   ========================================================= */
+#toast-stack {
+  position: fixed; top: var(--space-4); right: var(--space-4); z-index: 200;
+  display: flex; flex-direction: column; gap: var(--space-2);
+  max-width: 320px;
+}
+.toast {
+  background: var(--color-primary-dark); color: #fff;
+  padding: 12px 14px; border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop); font-size: 13px;
+  border-left: 4px solid var(--color-accent);
+  animation: toast-in 0.18s ease;
+}
+.toast.danger { border-left-color: var(--color-danger); }
+.toast.success { border-left-color: var(--color-success); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* =========================================================
+   Cashier POS
+   ========================================================= */
+.pos-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .pos-layout { grid-template-columns: 1fr; }
+}
+.product-search-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.product-tile {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  cursor: pointer;
+  text-align: left;
+  transition: box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.product-tile:hover { box-shadow: var(--shadow-card); border-color: var(--color-primary); }
+.product-tile:disabled { opacity: 0.45; cursor: not-allowed; }
+.product-tile .name { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+.product-tile .cat { font-size: 11px; color: var(--color-muted); margin-bottom: var(--space-2); }
+.product-tile .price { font-family: var(--font-mono); font-weight: 700; color: var(--color-primary-dark); }
+.product-tile .stock { font-size: 11px; margin-top: 2px; }
+
+.cart-panel { position: sticky; top: var(--space-4); }
+.cart-list { max-height: 360px; overflow-y: auto; margin-bottom: var(--space-3); }
+.cart-line {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border);
+}
+.cart-line .info { flex: 1; min-width: 0; }
+.cart-line .info .name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cart-line .info .price { font-size: 12px; color: var(--color-muted); font-family: var(--font-mono); }
+.qty-stepper { display: flex; align-items: center; gap: 6px; }
+.qty-stepper button {
+  width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--color-border);
+  background: var(--color-surface); cursor: pointer; font-weight: 700; color: var(--color-primary);
+}
+.qty-stepper span { font-family: var(--font-mono); min-width: 18px; text-align: center; font-size: 13px; }
+.cart-line .line-total { font-family: var(--font-mono); font-weight: 700; width: 64px; text-align: right; font-size: 13px; }
+.cart-line .remove { background: none; border: none; color: var(--color-danger); cursor: pointer; font-size: 16px; padding: 0 4px; }
+
+.cart-totals { border-top: 2px solid var(--color-primary); padding-top: var(--space-3); margin-top: var(--space-2); }
+.total-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+.total-row.grand { font-size: 20px; font-weight: 700; font-family: var(--font-mono); color: var(--color-primary-dark); }
+.total-row.change { color: var(--color-success); font-weight: 700; }
+
+/* =========================================================
+   Receipt (also used for the printable / thermal layout)
+   ========================================================= */
+.receipt {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #111;
+  background: #fff;
+  padding: var(--space-4);
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+.receipt .center { text-align: center; }
+.receipt .rule { border-top: 1px dashed #111; margin: 8px 0; }
+.receipt table { font-family: var(--font-mono); font-size: 12px; }
+.receipt th, .receipt td { border: none; padding: 2px 0; }
+.receipt .totals-row { display: flex; justify-content: space-between; font-weight: 700; }
+
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area *, #barcode-print-area, #barcode-print-area * { visibility: visible; }
+  #print-area { position: absolute; top: 0; left: 0; width: 100%; }
+  #barcode-print-area { position: absolute; top: 0; left: 0; width: 100%; }
+}
+
+/* =========================================================
+   Utility
+   ========================================================= */
+.flex { display: flex; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.gap-2 { gap: var(--space-2); }
+.gap-3 { gap: var(--space-3); }
+.mt-2 { margin-top: var(--space-2); }
+.mt-4 { margin-top: var(--space-4); }
+.text-muted { color: var(--color-muted); }
+.text-danger { color: var(--color-danger); }
+.text-success { color: var(--color-success); }
+.text-accent { color: #8a5f1e; }
+.hidden { display: none !important; }
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
+  animation: spin 0.6s linear infinite; display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =========================================================
+   Theme toggle (light/dark)
+   ========================================================= */
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 8px;
+  width: 100%;
+  padding: 8px var(--space-2);
+  border-radius: var(--radius-sm);
+  border: none; cursor: pointer;
+  background: rgba(255,255,255,0.06);
+  color: #cfe4df;
+  font-size: 13px; font-weight: 500;
+  margin-bottom: var(--space-2);
+}
+.theme-toggle:hover { background: rgba(255,255,255,0.12); }
+.theme-toggle .track {
+  width: 34px; height: 18px; border-radius: 999px;
+  background: rgba(255,255,255,0.2);
+  position: relative; flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+.theme-toggle .track .thumb {
+  position: absolute; top: 2px; left: 2px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; transition: transform 0.15s ease;
+}
+[data-theme='dark'] .theme-toggle .track { background: var(--color-accent); }
+[data-theme='dark'] .theme-toggle .track .thumb { transform: translateX(16px); }
+/* Standalone (login page) variant on a light card, not the dark sidebar */
+.theme-toggle.standalone {
+  width: auto; background: var(--color-surface); box-shadow: var(--shadow-card);
+  color: var(--color-ink); border: 1px solid var(--color-border);
+}
+.theme-toggle.standalone .track { background: var(--color-border); }
+.theme-toggle.standalone .track .thumb { background: var(--color-primary); }
+
+/* =========================================================
+   Branch selector / pill
+   ========================================================= */
+.branch-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px;
+  background: var(--color-primary-tint); color: var(--color-primary-dark);
+  font-size: 12px; font-weight: 700; font-family: var(--font-mono);
+  text-transform: uppercase; letter-spacing: 0.03em;
+}
+.branch-select-wrap select { min-width: 160px; }
+
+/* =========================================================
+   Settings: branding + branches
+   ========================================================= */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+.color-field { display: flex; align-items: center; gap: var(--space-3); }
+.color-field input[type="color"] {
+  width: 44px; height: 38px; padding: 2px; border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm); background: var(--color-surface); cursor: pointer;
+}
+.color-field input[type="text"] { flex: 1; }
+.logo-preview {
+  width: 72px; height: 72px; border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--color-border);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: var(--color-surface-2); flex-shrink: 0;
+  font-size: 11px; color: var(--color-muted); text-align: center;
+}
+.logo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.logo-row { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+
+/* =========================================================
+   Barcode label preview / print
+   ========================================================= */
+.barcode-label {
+  text-align: center; padding: var(--space-4);
+  background: #fff; border: 1px dashed var(--color-border); border-radius: var(--radius-sm);
+}
+.barcode-label .pharmacy-name { font-family: var(--font-display); font-size: 13px; color: #111; margin-bottom: 4px; }
+.barcode-label .product-name { font-size: 12px; color: #111; margin-bottom: 6px; }
+.barcode-label .price { font-family: var(--font-mono); font-weight: 700; color: #111; margin-top: 6px; }
+.barcode-label svg { max-width: 100%; }
+
+/* =========================================================
+   Camera barcode scanner (cashier)
+   ========================================================= */
+.scan-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+}
+#scanner-viewport {
+  width: 100%; border-radius: var(--radius-sm); overflow: hidden;
+  background: #000; min-height: 240px;
+}
+.scanner-hint { font-size: 12px; color: var(--color-muted); margin-top: var(--space-2); text-align: center; }
+.scanner-unsupported { text-align: center; padding: var(--space-5) var(--space-3); color: var(--color-muted); font-size: 13px; }

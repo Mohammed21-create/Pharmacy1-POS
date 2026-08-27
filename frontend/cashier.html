@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>POS · Pharmacy POS</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#10514f" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('pharmacy_pos_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo-mark" data-brand-logo>Rx</span>
+      <span class="brand-text"><strong data-brand-name>Pharmacy POS</strong><span>Cashier</span></span>
+    </div>
+    <button class="nav-item active" data-page="pos">🛒 Sell</button>
+    <button class="nav-item" data-page="my-sales">🧾 My sales</button>
+    <button class="nav-item" data-page="printer">🖨️ Printer</button>
+    <button class="nav-item" data-page="settings">⚙️ Settings</button>
+    <div class="sidebar-footer">
+      <button class="theme-toggle theme-toggle-trigger" type="button" aria-label="Toggle dark mode">
+        <span class="track"><span class="thumb"></span></span>
+        <span class="theme-toggle-label">Light mode</span>
+      </button>
+      <div class="user-chip">
+        <div class="avatar" id="user-initial">C</div>
+        <div class="who">
+          <strong id="user-name">Cashier</strong>
+          <small id="user-branch">Cashier</small>
+        </div>
+      </div>
+      <button class="nav-item logout-trigger">↩ Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- POS -->
+    <section class="page active" id="page-pos">
+      <div class="main-header">
+        <h1>Sell</h1>
+        <span class="branch-pill" id="branch-pill">Branch</span>
+      </div>
+      <div class="pos-layout">
+        <div>
+          <div class="panel">
+            <div class="flex gap-2">
+              <input type="text" id="pos-search" class="grow" placeholder="Search product name or type a barcode…" autofocus />
+              <button type="button" class="btn btn-accent scan-btn" id="open-scanner-btn">📷 Scan</button>
+            </div>
+            <p class="help-text">Scanning is optional — you can always search or type a barcode instead.</p>
+            <div class="product-search-results" id="product-results"></div>
+            <div class="empty-state hidden" id="pos-empty"><div class="icon">🔍</div>Search for a product to add it to the cart.</div>
+          </div>
+        </div>
+
+        <div class="cart-panel panel">
+          <div class="panel-header"><h2>Cart</h2><button class="btn btn-ghost btn-sm" id="clear-cart-btn">Clear</button></div>
+          <div class="cart-list" id="cart-list"></div>
+          <div class="empty-state hidden" id="cart-empty"><div class="icon">🛒</div>Cart is empty.</div>
+
+          <div class="cart-totals">
+            <div class="total-row grand"><span>TOTAL</span><span id="cart-total">0.00</span></div>
+          </div>
+
+          <div class="field mt-4">
+            <label>Amount paid</label>
+            <input type="number" id="amount-paid" min="0" step="0.01" inputmode="decimal" />
+          </div>
+          <div class="total-row change"><span>Change</span><span id="cart-change">0.00</span></div>
+
+          <div class="field mt-2">
+            <label>Payment method</label>
+            <select id="payment-method">
+              <option value="cash">Cash</option>
+              <option value="mobile_money">Mobile money</option>
+              <option value="card">Card</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary btn-block mt-2" id="complete-sale-btn">Complete sale</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY SALES -->
+    <section class="page" id="page-my-sales">
+      <div class="main-header"><h1>My sales</h1></div>
+      <div class="toolbar">
+        <select id="my-sales-range">
+          <option value="today">Today</option>
+          <option value="week">This week</option>
+          <option value="month">This month</option>
+        </select>
+      </div>
+      <div class="label-grid" id="my-sales-summary"></div>
+      <div class="panel">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Receipt</th><th>Items</th><th>Total</th><th>Time</th><th></th></tr></thead>
+            <tbody id="my-sales-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRINTER -->
+    <section class="page" id="page-printer">
+      <div class="main-header"><h1>Printer</h1></div>
+      <div class="panel" style="max-width:480px;">
+        <p class="text-muted" style="font-size:13px;">
+          Connects to a Bluetooth ESC/POS thermal receipt printer (58mm or 80mm).
+          Bluetooth printing only works in Chrome on Android or desktop — it is not
+          available in Safari or Firefox. If it isn't available, receipts print
+          through the normal browser print dialog instead.
+        </p>
+        <p id="printer-status" class="badge badge-muted">Not connected</p>
+        <div class="flex gap-2 mt-4" style="flex-wrap:wrap;">
+          <button class="btn btn-primary" id="connect-printer-btn">Connect printer</button>
+          <button class="btn btn-ghost" id="reconnect-printer-btn">Reconnect</button>
+          <button class="btn btn-ghost" id="test-print-btn">Test print</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="main-header"><h1>Settings</h1></div>
+      <div class="panel" style="max-width:420px;">
+        <div class="panel-header"><h2>Account</h2></div>
+        <p class="help-text" style="margin-top:-4px;">On phones the sidebar is hidden, so dark mode and sign-out live here too.</p>
+        <button class="theme-toggle standalone theme-toggle-trigger mt-2" type="button" aria-label="Toggle dark mode" style="width:100%; box-sizing:border-box;">
+          <span class="track"><span class="thumb"></span></span>
+          <span class="theme-toggle-label">Light mode</span>
+        </button>
+        <button class="btn btn-ghost btn-block mt-2 logout-trigger" type="button">↩ Sign out</button>
+      </div>
+      <div class="panel" style="max-width:420px;">
+        <div class="panel-header"><h2>Change password</h2></div>
+        <form id="change-password-form">
+          <div class="field"><label>Current password</label><input type="password" id="cp-current" required /></div>
+          <div class="field"><label>New password</label><input type="password" id="cp-new" required minlength="6" /></div>
+          <button class="btn btn-primary" type="submit">Update password</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="pos">🛒<br>Sell</button>
+  <button class="nav-item" data-page="my-sales">🧾<br>My sales</button>
+  <button class="nav-item" data-page="printer">🖨️<br>Printer</button>
+  <button class="nav-item" data-page="settings">⚙️<br>More</button>
+</nav>
+
+<!-- Receipt modal -->
+<div class="modal-backdrop" id="receipt-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Sale complete</h2>
+      <button class="modal-close" data-close="receipt-modal">&times;</button>
+    </div>
+    <div id="print-area">
+      <div class="receipt" id="receipt-content"></div>
+    </div>
+    <div class="flex gap-2 mt-4">
+      <button class="btn btn-primary btn-block" id="print-receipt-btn">Print receipt</button>
+      <button class="btn btn-ghost btn-block" data-close="receipt-modal">New sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- Camera barcode scanner modal (optional - manual search always works too) -->
+<div class="modal-backdrop" id="scanner-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Scan a barcode</h2>
+      <button class="modal-close" data-close="scanner-modal" id="scanner-close-btn">&times;</button>
+    </div>
+    <div id="scanner-viewport"></div>
+    <p class="scanner-hint">Point the camera at the product's barcode. Good lighting helps.</p>
+    <div class="scanner-unsupported hidden" id="scanner-unsupported">
+      Camera scanning isn't available in this browser or on this device.
+      It needs camera access, which typically works in Chrome on Android and
+      most desktop browsers, but not always in Safari or older devices.
+      You can always search or type the barcode into the search box instead.
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/socket-client.js"></script>
+<script src="js/printer.js"></script>
+<script src="js/cashier.js"></script>
+</body>
+</html>

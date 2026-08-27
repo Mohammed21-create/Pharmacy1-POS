@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Admin · Pharmacy POS</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#10514f" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('pharmacy_pos_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo-mark" data-brand-logo>Rx</span>
+      <span class="brand-text"><strong data-brand-name>Pharmacy POS</strong><span>Admin</span></span>
+    </div>
+    <button class="nav-item active" data-page="dashboard">📊 Dashboard</button>
+    <button class="nav-item" data-page="products">💊 Products</button>
+    <button class="nav-item" data-page="sales">🧾 Sales</button>
+    <button class="nav-item" data-page="cashiers">🧑‍💼 Cashiers</button>
+    <button class="nav-item" data-page="audit">📜 Audit Logs</button>
+    <button class="nav-item" data-page="settings">⚙️ Settings</button>
+    <div class="sidebar-footer">
+      <button class="theme-toggle theme-toggle-trigger" type="button" aria-label="Toggle dark mode">
+        <span class="track"><span class="thumb"></span></span>
+        <span class="theme-toggle-label">Light mode</span>
+      </button>
+      <div class="user-chip">
+        <div class="avatar" id="user-initial">A</div>
+        <div class="who">
+          <strong id="user-name">Admin</strong>
+          <small>Administrator</small>
+        </div>
+      </div>
+      <button class="nav-item logout-trigger">↩ Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="main-header">
+        <h1>Dashboard</h1>
+        <div class="branch-select-wrap"><select id="dashboard-branch-filter"><option value="">All branches</option></select></div>
+      </div>
+      <div class="label-grid" id="summary-cards"></div>
+
+      <div class="panel">
+        <div class="panel-header"><h2>Low stock &amp; out of stock</h2></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Product</th><th>Remaining</th><th>Minimum</th><th>Status</th></tr></thead>
+            <tbody id="stock-alert-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state hidden" id="stock-alert-empty"><div class="icon">✅</div>Everything is well stocked.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h2>Recent transactions</h2></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Receipt</th><th>Cashier</th><th>Items</th><th>Total</th><th>Profit</th><th>Time</th></tr></thead>
+            <tbody id="recent-sales-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="page" id="page-products">
+      <div class="main-header">
+        <h1>Products</h1>
+        <button class="btn btn-primary" id="add-product-btn">+ Add product</button>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <input type="text" id="product-search" class="grow" placeholder="Search by name or barcode…" />
+          <select id="product-branch-filter"><option value="">All branches</option></select>
+          <select id="product-status-filter">
+            <option value="">All stock statuses</option>
+            <option value="low">Low stock</option>
+            <option value="out">Out of stock</option>
+            <option value="expiring_soon">Expiring soon</option>
+            <option value="expired">Expired</option>
+          </select>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Branch</th><th>Category</th><th>Barcode</th><th>Cost</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="products-body"></tbody>
+          </table>
+        </div>
+        <div class="empty-state hidden" id="products-empty"><div class="icon">💊</div>No products match your search.</div>
+      </div>
+    </section>
+
+    <!-- SALES -->
+    <section class="page" id="page-sales">
+      <div class="main-header"><h1>Sales</h1></div>
+      <div class="toolbar">
+        <select id="sales-range">
+          <option value="today">Today</option>
+          <option value="week">This week</option>
+          <option value="month">This month</option>
+        </select>
+        <select id="sales-branch-filter"><option value="">All branches</option></select>
+        <select id="sales-cashier-filter"><option value="">All cashiers</option></select>
+      </div>
+      <div class="label-grid" id="sales-summary-cards"></div>
+      <div class="panel">
+        <div class="panel-header"><h2>Transactions</h2></div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Receipt</th><th>Cashier</th><th>Items</th><th>Total</th><th>Paid</th><th>Change</th><th>Profit</th><th>Time</th></tr></thead>
+            <tbody id="sales-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASHIERS -->
+    <section class="page" id="page-cashiers">
+      <div class="main-header">
+        <h1>Cashiers</h1>
+        <button class="btn btn-primary" id="add-cashier-btn">+ Add cashier</button>
+      </div>
+      <div class="panel">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Name</th><th>Username</th><th>Branch</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+            <tbody id="cashiers-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUDIT LOGS -->
+    <section class="page" id="page-audit">
+      <div class="main-header"><h1>Audit logs</h1></div>
+      <div class="panel">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Description</th></tr></thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="main-header"><h1>Settings</h1></div>
+
+      <div class="settings-grid">
+        <div class="panel" style="max-width:420px;">
+          <div class="panel-header"><h2>Account</h2></div>
+          <p class="help-text" style="margin-top:-4px;">On phones the sidebar is hidden, so dark mode and sign-out live here too.</p>
+          <button class="theme-toggle standalone theme-toggle-trigger mt-2" type="button" aria-label="Toggle dark mode" style="width:100%; box-sizing:border-box;">
+            <span class="track"><span class="thumb"></span></span>
+            <span class="theme-toggle-label">Light mode</span>
+          </button>
+          <button class="btn btn-ghost btn-block mt-2 logout-trigger" type="button">↩ Sign out</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h2>Branding</h2></div>
+          <form id="branding-form">
+            <div class="logo-row">
+              <div class="logo-preview" id="logo-preview">No logo</div>
+              <div style="flex:1;">
+                <label class="help-text" style="display:block;margin-bottom:6px;">Logo (PNG/JPG/WEBP/SVG, small file)</label>
+                <input type="file" id="bf-logo-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+                <button type="button" class="btn btn-ghost btn-sm mt-2" id="bf-remove-logo">Remove logo</button>
+              </div>
+            </div>
+            <div class="field"><label>Pharmacy name</label><input type="text" id="bf-name" required /></div>
+            <div class="field"><label>Currency symbol</label><input type="text" id="bf-currency" maxlength="4" required /></div>
+            <div class="field">
+              <label>Brand color</label>
+              <div class="color-field">
+                <input type="color" id="bf-primary-color" />
+                <input type="text" id="bf-primary-color-text" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Accent color</label>
+              <div class="color-field">
+                <input type="color" id="bf-accent-color" />
+                <input type="text" id="bf-accent-color-text" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Save branding</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Branches</h2>
+            <button class="btn btn-ghost btn-sm" id="add-branch-btn">+ Add branch</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Name</th><th>Address</th><th>Status</th><th></th></tr></thead>
+              <tbody id="branches-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" style="max-width:420px;">
+          <div class="panel-header"><h2>Change password</h2></div>
+          <form id="change-password-form">
+            <div class="field"><label>Current password</label><input type="password" id="cp-current" required /></div>
+            <div class="field"><label>New password</label><input type="password" id="cp-new" required minlength="6" /></div>
+            <button class="btn btn-primary" type="submit">Update password</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="dashboard">📊<br>Home</button>
+  <button class="nav-item" data-page="products">💊<br>Products</button>
+  <button class="nav-item" data-page="sales">🧾<br>Sales</button>
+  <button class="nav-item" data-page="cashiers">🧑‍💼<br>Cashiers</button>
+  <button class="nav-item" data-page="settings">⚙️<br>More</button>
+</nav>
+
+<!-- Product modal -->
+<div class="modal-backdrop" id="product-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="product-modal-title">Add product</h2>
+      <button class="modal-close" data-close="product-modal">&times;</button>
+    </div>
+    <form id="product-form">
+      <input type="hidden" id="pf-id" />
+      <div class="field"><label>Branch</label><select id="pf-branch" required></select></div>
+      <div class="field"><label>Product name</label><input type="text" id="pf-name" required /></div>
+      <div class="field-row">
+        <div class="field"><label>Category</label><input type="text" id="pf-category" placeholder="General" /></div>
+        <div class="field"><label>Barcode</label><input type="text" id="pf-barcode" placeholder="Leave blank to auto-generate" /></div>
+      </div>
+      <p class="help-text" style="margin-top:-8px;">Scan or type a manufacturer barcode, or leave it blank and the system will generate one you can print a label for.</p>
+      <div class="field-row">
+        <div class="field"><label>Cost price</label><input type="number" step="0.01" min="0" id="pf-cost" required /></div>
+        <div class="field"><label>Selling price</label><input type="number" step="0.01" min="0" id="pf-price" required /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Quantity in stock</label><input type="number" min="0" id="pf-quantity" required /></div>
+        <div class="field"><label>Minimum stock level</label><input type="number" min="0" id="pf-minstock" required /></div>
+      </div>
+      <div class="field"><label>Expiry date</label><input type="date" id="pf-expiry" /></div>
+      <button class="btn btn-primary btn-block" type="submit">Save product</button>
+    </form>
+  </div>
+</div>
+
+<!-- Restock modal -->
+<div class="modal-backdrop" id="restock-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Restock <span id="restock-product-name"></span></h2>
+      <button class="modal-close" data-close="restock-modal">&times;</button>
+    </div>
+    <form id="restock-form">
+      <input type="hidden" id="rf-id" />
+      <div class="field"><label>Amount to add</label><input type="number" min="1" id="rf-amount" required /></div>
+      <button class="btn btn-primary btn-block" type="submit">Add stock</button>
+    </form>
+  </div>
+</div>
+
+<!-- Barcode label modal -->
+<div class="modal-backdrop" id="barcode-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Barcode label</h2>
+      <button class="modal-close" data-close="barcode-modal">&times;</button>
+    </div>
+    <div id="barcode-print-area">
+      <div class="barcode-label" id="barcode-label-content"></div>
+    </div>
+    <button class="btn btn-primary btn-block mt-4" id="print-barcode-btn">Print label</button>
+  </div>
+</div>
+
+<!-- Cashier modal -->
+<div class="modal-backdrop" id="cashier-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="cashier-modal-title">Add cashier</h2>
+      <button class="modal-close" data-close="cashier-modal">&times;</button>
+    </div>
+    <form id="cashier-form">
+      <input type="hidden" id="cf-id" />
+      <div class="field"><label>Full name</label><input type="text" id="cf-name" required /></div>
+      <div class="field"><label>Username</label><input type="text" id="cf-username" required /></div>
+      <div class="field"><label>Branch</label><select id="cf-branch" required></select></div>
+      <div class="field" id="cf-password-field"><label>Password</label><input type="password" id="cf-password" minlength="6" /></div>
+      <button class="btn btn-primary btn-block" type="submit">Save cashier</button>
+    </form>
+  </div>
+</div>
+
+<!-- Reset password modal -->
+<div class="modal-backdrop" id="reset-password-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Reset password</h2>
+      <button class="modal-close" data-close="reset-password-modal">&times;</button>
+    </div>
+    <form id="reset-password-form">
+      <input type="hidden" id="rp-id" />
+      <div class="field"><label>New password</label><input type="password" id="rp-password" minlength="6" required /></div>
+      <button class="btn btn-primary btn-block" type="submit">Reset password</button>
+    </form>
+  </div>
+</div>
+
+<!-- Branch modal -->
+<div class="modal-backdrop" id="branch-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="branch-modal-title">Add branch</h2>
+      <button class="modal-close" data-close="branch-modal">&times;</button>
+    </div>
+    <form id="branch-form">
+      <input type="hidden" id="bf-id" />
+      <div class="field"><label>Branch name</label><input type="text" id="bf-branch-name" required /></div>
+      <div class="field"><label>Address</label><input type="text" id="bf-branch-address" placeholder="Optional" /></div>
+      <button class="btn btn-primary btn-block" type="submit">Save branch</button>
+    </form>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/socket-client.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

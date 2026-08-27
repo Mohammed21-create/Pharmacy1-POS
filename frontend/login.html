@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Sign in · Pharmacy POS</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#10514f" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<script>
+  // Set the theme before first paint so switching pages never flashes the wrong mode.
+  (function () {
+    try {
+      var t = localStorage.getItem('pharmacy_pos_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+  <button class="theme-toggle standalone login-theme-toggle" id="theme-toggle-btn" type="button" aria-label="Toggle dark mode">
+    <span class="track"><span class="thumb"></span></span>
+    <span id="theme-toggle-label">Light</span>
+  </button>
+
+  <div class="login-shell">
+    <form class="login-card" id="login-form" autocomplete="off">
+      <div class="login-brand">
+        <div class="mark" data-brand-logo>Rx</div>
+        <h1 data-brand-name id="pharmacy-name">Pharmacy POS</h1>
+        <p>Sign in to continue</p>
+      </div>
+
+      <div id="login-error"></div>
+
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" id="login-btn">Sign in</button>
+    </form>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
